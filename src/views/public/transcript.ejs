@@ -1,0 +1,56 @@
+<% layout('../layout') -%>
+
+<div class="transcript-page">
+  <a href="/meditation/<%= meditation.id %>" class="btn btn-secondary">Back to Player</a>
+  <h1>Transcript</h1>
+  <p class="muted"><%= meditation.title %></p>
+
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search transcript…" />
+    <button id="download" class="btn btn-secondary">Download .md</button>
+  </div>
+
+  <pre id="content" class="transcript"><%= meditation.transcript || 'Transcript unavailable.' %></pre>
+</div>
+
+<script>
+  (function(){
+    const content = document.getElementById('content');
+    const search = document.getElementById('search');
+    const download = document.getElementById('download');
+    if (!content) return;
+
+    const raw = content.textContent;
+    search && search.addEventListener('input', function(){
+      const q = (this.value||'').trim().toLowerCase();
+      if (!q) { content.textContent = raw; return; }
+      const idx = raw.toLowerCase().indexOf(q);
+      if (idx >= 0) {
+        const before = raw.slice(0, idx);
+        const match = raw.slice(idx, idx+q.length);
+        const after = raw.slice(idx+q.length);
+        content.innerHTML = '';
+        const span = document.createElement('span'); span.style.background = 'yellow'; span.textContent = match;
+        content.append(before, span, after);
+      }
+    });
+
+    download && download.addEventListener('click', function(){
+      const blob = new Blob([raw], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = (<%= JSON.stringify((meditation.title || 'transcript').toLowerCase().replace(/\s+/g,'-')) %>) + '.md';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+  })();
+</script>
+
+<style>
+  .transcript-page h1 { color: #764ba2; margin: .5rem 0; }
+  .muted { color: #64748B; margin-bottom: 1rem; }
+  .tools { display:flex; gap:.5rem; margin-bottom: .75rem; }
+  #search { padding: .5rem .75rem; border:1px solid #E5E7EB; border-radius: 6px; width: 260px; }
+  .transcript { white-space: pre-wrap; background: #fff; padding: 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .btn.btn-secondary { background: #6c757d; color: #fff; }
+</style>
+

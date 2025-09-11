@@ -1,0 +1,80 @@
+steps:
+  # Build the container image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/zenlife-api:$COMMIT_SHA'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/zenlife-api:latest'
+      - '.'
+
+  # Push the container image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/zenlife-api:$COMMIT_SHA'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/zenlife-api:latest'
+
+  # Run database migrations
+  - name: 'gcr.io/google-appengine/exec-wrapper'
+    args:
+      - '-i'
+      - 'gcr.io/$PROJECT_ID/zenlife-api:$COMMIT_SHA'
+      - '-s'
+      - '$_CLOUD_SQL_CONNECTION_NAME'
+      - '-e'
+      - 'DATABASE_URL=$_DATABASE_URL'
+      - '--'
+      - 'npm'
+      - 'run'
+      - 'migrate'
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'zenlife-api'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/zenlife-api:$COMMIT_SHA'
+      - '--region'
+      - '$_REGION'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--add-cloudsql-instances'
+      - '$_CLOUD_SQL_CONNECTION_NAME'
+      - '--set-env-vars'
+      - 'NODE_ENV=production,GCP_PROJECT_ID=$PROJECT_ID,DATABASE_URL=$_DATABASE_URL'
+      - '--set-secrets'
+      - 'SESSION_SECRET=session-secret:latest,GOOGLE_CLIENT_ID=oauth-client-id:latest,GOOGLE_CLIENT_SECRET=oauth-client-secret:latest,ELEVENLABS_API_KEY=elevenlabs-api-key:latest,DB_PASSWORD=db-password:latest'
+      - '--service-account'
+      - 'zenlife-run-sa@$PROJECT_ID.iam.gserviceaccount.com'
+      - '--memory'
+      - '1Gi'
+      - '--cpu'
+      - '1'
+      - '--timeout'
+      - '60'
+      - '--concurrency'
+      - '100'
+      - '--min-instances'
+      - '1'
+      - '--max-instances'
+      - '10'
+
+substitutions:
+  _REGION: us-central1
+  _CLOUD_SQL_CONNECTION_NAME: zenlife-meditation:us-central1:zenlife-db
+  _DATABASE_URL: postgresql://zenlife_user:${_DB_PASSWORD}@localhost:5432/zenlife?host=/cloudsql/zenlife-meditation:us-central1:zenlife-db
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  
+timeout: '1200s'

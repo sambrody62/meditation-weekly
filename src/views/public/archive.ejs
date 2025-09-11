@@ -1,0 +1,29 @@
+<% layout('../layout') -%>
+
+<div class="archive">
+  <h1>Archive</h1>
+  <% if (themes && themes.length) { %>
+    <ul class="theme-list">
+      <% themes.forEach(function(t){ %>
+        <li class="theme-item">
+          <div>
+            <div class="theme-title"><a href="/theme/<%= t.id %>"><%= t.title %></a></div>
+            <div class="muted">Week of <%= new Date(t.week_start_date).toISOString().slice(0,10) %></div>
+          </div>
+          <a class="btn" href="/theme/<%= t.id %>">View</a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <p class="muted">No themes yet.</p>
+  <% } %>
+</div>
+
+<style>
+  .archive h1 { color:#764ba2; margin-bottom: .75rem; }
+  .theme-list { list-style:none; padding:0; display:grid; gap:12px; }
+  .theme-item { background:#fff; border-radius:10px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.08); display:flex; align-items:center; justify-content:space-between; }
+  .theme-title a { color:#333; text-decoration:none; font-weight:600; }
+  .muted { color:#64748B; }
+</style>
+

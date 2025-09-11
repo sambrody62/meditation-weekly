@@ -1,0 +1,81 @@
+<% layout('../layout') -%>
+
+<div class="week-view">
+    <% if (theme) { %>
+        <h1><%= theme.title %></h1>
+        <p class="theme-description"><%= theme.description %></p>
+        
+        <div class="meditation-grid">
+            <% const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; %>
+            <% for (let i = 0; i < 7; i++) { %>
+                <% const meditation = meditations.find(m => m.day_number === i + 1); %>
+                <div class="day-card <%= i + 1 === currentDay ? 'today' : '' %> <%= meditation ? 'available' : 'locked' %>">
+                    <h3><%= days[i] %></h3>
+                    <% if (meditation) { %>
+                        <h4><%= meditation.title %></h4>
+                        <p><%= Math.floor(meditation.duration_seconds / 60) %> minutes</p>
+                        <a href="/meditation/<%= meditation.id %>" class="btn">Listen</a>
+                    <% } else { %>
+                        <p class="coming-soon">Available 05:00 a.m. CT</p>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+    <% } else { %>
+        <div class="no-content">
+            <h2>Welcome to ZenLife</h2>
+            <p>New meditations are published every week.</p>
+            <p>Check back Monday for this week's theme!</p>
+        </div>
+    <% } %>
+</div>
+
+<style>
+    .week-view {
+        text-align: center;
+    }
+    .theme-description {
+        font-size: 1.1rem;
+        color: #666;
+        margin: 1rem 0 2rem;
+    }
+    .meditation-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    .day-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+    .day-card.available:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.10);
+    }
+    .day-card.today {
+        background: rgba(102, 126, 234, 0.08);
+        border: 1px solid rgba(102, 126, 234, 0.25);
+    }
+    .day-card.locked {
+        /* Keep readable; use muted copy only */
+    }
+    .day-card h3 {
+        color: #764ba2;
+        margin-bottom: 0.5rem;
+    }
+    .day-card h4 {
+        margin: 0.5rem 0;
+    }
+    .coming-soon {
+        color: #64748B;
+        font-style: italic;
+    }
+    .no-content {
+        padding: 3rem;
+        text-align: center;
+    }
+</style>

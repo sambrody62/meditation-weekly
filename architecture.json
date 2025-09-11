@@ -1,0 +1,17 @@
+{
+"project_name": "zenlife",
+"platform": "GCP",
+"region": "us-central1",
+"architecture": "SERVERLESS",
+"services": {
+"compute": "Cloud Run",
+"app_db": "Cloud SQL (Postgres)",
+"object_store": "GCS(zenlife-<env>-public, zenlife-<env>-private)",
+"vector_db": "None",
+"messaging": "Pub/Sub",
+"ai_agent": "Vertex AI + ElevenLabs",
+"cdn": "Cloud CDN",
+"scheduler": "Cloud Scheduler (America/Chicago)"
+},
+"environments": ["dev", "prod"]
+}

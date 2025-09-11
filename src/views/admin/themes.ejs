@@ -1,0 +1,37 @@
+<% layout('../layout') -%>
+
+<div class="admin-themes">
+  <h1>Themes</h1>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Week Start</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% (themes || []).forEach(function(t){ %>
+        <tr>
+          <td><%= t.title %></td>
+          <td><%= t.week_start_date ? new Date(t.week_start_date).toISOString().slice(0,10) : '' %></td>
+          <td><span class="chip <%= t.status %>"><%= t.status %></span></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .admin-themes h1 { color:#764ba2; margin-bottom: 1rem; }
+  .table { width:100%; border-collapse: collapse; background:#fff; border-radius:10px; overflow:hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .table th, .table td { text-align:left; padding:.75rem 1rem; border-bottom:1px solid #E5E7EB; }
+  .table thead { background:#F8FAFC; }
+  .chip { display:inline-block; padding:.25rem .5rem; border-radius:999px; font-size:12px; text-transform: capitalize; background:#E5E7EB; }
+  .chip.published { background:#d1fae5; color:#065f46; }
+  .chip.approved { background:#dbeafe; color:#1e40af; }
+  .chip.draft { background:#f3f4f6; color:#374151; }
+  .chip.generating { background:#fff7ed; color:#9a3412; }
+  .chip.review { background:#fef3c7; color:#92400e; }
+</style>
+

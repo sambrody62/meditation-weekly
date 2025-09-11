@@ -1,0 +1,75 @@
+<% layout('../layout') -%>
+
+<div class="admin-theme-detail">
+  <h1><%= theme.title %></h1>
+  <p class="muted">Week start: <%= new Date(theme.week_start_date).toISOString().slice(0,10) %> · Status: <span class="chip <%= theme.status %>"><%= theme.status %></span></p>
+
+  <section class="panel">
+    <h3>Actions</h3>
+    <div class="actions">
+      <button id="gen-scripts" class="btn">Generate 7 Scripts</button>
+      <button id="approve-theme" class="btn btn-secondary">Approve Theme</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Schedule Week (Mon–Sun @ 05:00 CT)</h3>
+    <div class="schedule">
+      <label>Week start (Monday, CT): <input id="week-start" type="date" value="<%= new Date(theme.week_start_date).toISOString().slice(0,10) %>" /></label>
+      <button id="schedule-week" class="btn">Approve Week & Schedule</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Tracks</h3>
+    <table class="table">
+      <thead><tr><th>Day</th><th>Title</th><th>Status</th><th>Scheduled</th><th></th></tr></thead>
+      <tbody>
+        <% (meditations||[]).forEach(function(m){ %>
+          <tr>
+            <td><%= m.day_number %></td>
+            <td><%= m.title || '-' %></td>
+            <td><span class="chip <%= m.status %>"><%= m.status %></span></td>
+            <td><%= m.scheduled_publish_at ? new Date(m.scheduled_publish_at).toISOString().replace('T',' ').slice(0,16) : '—' %></td>
+            <td><a class="btn btn-secondary" href="/admin/meditations/<%= m.id %>">Open</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+  (function(){
+    const tid = '<%= theme.id %>';
+    const post = (url, body)=> fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{}) });
+    document.getElementById('gen-scripts')?.addEventListener('click', async ()=>{
+      const res = await post('/admin/themes/'+tid+'/scripts/generate');
+      alert(res.ok ? 'Scripts generated (or already exist)' : 'Error');
+      if (res.ok) location.reload();
+    });
+    document.getElementById('approve-theme')?.addEventListener('click', async ()=>{
+      const res = await post('/admin/themes/'+tid+'/approve');
+      alert(res.ok ? 'Theme approved' : 'Error');
+      if (res.ok) location.reload();
+    });
+    document.getElementById('schedule-week')?.addEventListener('click', async ()=>{
+      const week_start = (document.getElementById('week-start') as HTMLInputElement).value;
+      const res = await post('/admin/themes/'+tid+'/schedule', { week_start });
+      alert(res.ok ? 'Week scheduled' : 'Error');
+      if (res.ok) location.reload();
+    });
+  })();
+</script>
+
+<style>
+  .admin-theme-detail h1 { color:#764ba2; margin-bottom:.25rem; }
+  .muted { color:#64748B; }
+  .panel { background:#fff; border-radius:10px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin:12px 0; }
+  .actions { display:flex; gap:.5rem; }
+  .schedule { display:flex; gap:.5rem; align-items:center; margin-top:.5rem; }
+  .table { width:100%; border-collapse:collapse; }
+  .table th,.table td { text-align:left; padding:.5rem .75rem; border-bottom:1px solid #E5E7EB; }
+  .chip { display:inline-block; padding:.15rem .5rem; border-radius:999px; font-size:12px; background:#E5E7EB; text-transform:capitalize; }
+  .btn.btn-secondary { background:#6c757d; color:#fff; }
+</style>

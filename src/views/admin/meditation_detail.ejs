@@ -1,0 +1,89 @@
+<% layout('../layout') -%>
+
+<div class="admin-meditation-detail">
+  <h1><%= meditation.title %></h1>
+  <p class="muted">Theme: <%= theme ? theme.title : '—' %> · Day <%= meditation.day_number %> · Status: <span class="chip <%= meditation.status %>"><%= meditation.status %></span></p>
+
+  <section class="panel">
+    <h3>Script</h3>
+    <label>Title<br/><input id="title" type="text" value="<%- meditation.title %>"/></label>
+    <label>Markdown Script<br/><textarea id="script" rows="12"><%- meditation.script || '' %></textarea></label>
+    <div class="actions"><button id="save" class="btn">Save</button></div>
+  </section>
+
+  <section class="panel">
+    <h3>Audio</h3>
+    <div class="actions">
+      <button id="tts" class="btn">Synthesize Narration</button>
+      <button id="music" class="btn btn-secondary">Generate Music (~12s intro/outro)</button>
+      <button id="mix" class="btn btn-secondary">Mix (−8 dB; −16 LUFS ±1)</button>
+    </div>
+    <% if (meditation.audio_url || meditation.hls_url) { %>
+      <audio controls preload="metadata" style="width:100%; margin-top:.5rem;">
+        <% if (meditation.hls_url) { %><source src="<%= meditation.hls_url %>" type="application/vnd.apple.mpegurl"><% } %>
+        <% if (meditation.audio_url) { %><source src="<%= meditation.audio_url %>" type="audio/mpeg"><% } %>
+      </audio>
+    <% } %>
+  </section>
+
+  <section class="panel">
+    <h3>Review</h3>
+    <div class="actions">
+      <button id="approve" class="btn">Approve Track</button>
+      <select id="reject-reason">
+        <option value="script_rewrite">script_rewrite</option>
+        <option value="recording_quality">recording_quality</option>
+      </select>
+      <button id="reject" class="btn btn-secondary">Reject</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function(){
+    const id = '<%= meditation.id %>';
+    const post = (url, body)=> fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{}) });
+    const put  = (url, body)=> fetch(url, { method:'PUT',  headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{}) });
+
+    document.getElementById('save')?.addEventListener('click', async ()=>{
+      const title = (document.getElementById('title') as HTMLInputElement).value;
+      const script = (document.getElementById('script') as HTMLTextAreaElement).value;
+      const res = await put('/admin/meditations/'+id, { title, script });
+      alert(res.ok ? 'Saved' : 'Error saving');
+      if (res.ok) location.reload();
+    });
+    document.getElementById('tts')?.addEventListener('click', async ()=>{
+      const res = await post('/admin/meditations/'+id+'/tts', { voice_profile_id: null });
+      alert(res.ok ? 'TTS job enqueued' : 'Error');
+    });
+    document.getElementById('music')?.addEventListener('click', async ()=>{
+      const res = await post('/admin/meditations/'+id+'/music/generate', { style: 'ambient', intro_len_s: 12, outro_len_s: 12 });
+      alert(res.ok ? 'Music job enqueued' : 'Error');
+    });
+    document.getElementById('mix')?.addEventListener('click', async ()=>{
+      const res = await post('/admin/meditations/'+id+'/mix', { duck_db: -8, lufs_target: -16 });
+      alert(res.ok ? 'Mix job enqueued' : 'Error');
+    });
+    document.getElementById('approve')?.addEventListener('click', async ()=>{
+      const res = await post('/admin/meditations/'+id+'/approve', { decided_at: new Date().toISOString() });
+      alert(res.ok ? 'Track approved' : 'Error');
+      if (res.ok) location.reload();
+    });
+    document.getElementById('reject')?.addEventListener('click', async ()=>{
+      const reason_code = (document.getElementById('reject-reason') as HTMLSelectElement).value;
+      const res = await post('/admin/meditations/'+id+'/reject', { reason_code });
+      alert(res.ok ? 'Track rejected' : 'Error');
+    });
+  })();
+</script>
+
+<style>
+  .admin-meditation-detail h1 { color:#764ba2; margin-bottom:.25rem; }
+  .muted { color:#64748B; }
+  .panel { background:#fff; border-radius:10px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin:12px 0; }
+  .actions { display:flex; gap:.5rem; align-items:center; margin-top:.5rem; }
+  input#title { width:100%; padding:.5rem .75rem; border:1px solid #E5E7EB; border-radius:6px; margin:.25rem 0 .5rem; }
+  textarea#script { width:100%; padding:.5rem .75rem; border:1px solid #E5E7EB; border-radius:6px; margin:.25rem 0 .5rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  .chip { display:inline-block; padding:.15rem .5rem; border-radius:999px; font-size:12px; background:#E5E7EB; text-transform:capitalize; }
+  .btn.btn-secondary { background:#6c757d; color:#fff; }
+</style>

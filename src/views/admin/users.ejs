@@ -1,0 +1,63 @@
+<% layout('../layout') -%>
+
+<div class="admin-users">
+  <h1>Users</h1>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% (users || []).forEach(function(u){ %>
+        <tr>
+          <td><%= u.name || '—' %></td>
+          <td><%= u.email %></td>
+          <td>
+            <select data-user-id="<%= u.id %>" class="role-select">
+              <option value="listener" <%= u.role === 'listener' ? 'selected' : '' %>>listener</option>
+              <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>admin</option>
+            </select>
+          </td>
+          <td><button class="btn btn-secondary save-role" data-user-id="<%= u.id %>">Save</button></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  (function(){
+    document.querySelectorAll('.save-role').forEach(function(btn){
+      btn.addEventListener('click', async function(){
+        const id = this.getAttribute('data-user-id');
+        const select = document.querySelector('select[data-user-id="'+id+'"]');
+        const role = select ? select.value : 'listener';
+        try {
+          const res = await fetch('/admin/users/' + id + '/role', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role })
+          });
+          if (!res.ok) throw new Error('Failed');
+          alert('Role updated');
+        } catch (e) {
+          alert('Error updating role');
+        }
+      });
+    });
+  })();
+</script>
+
+<style>
+  .admin-users h1 { color:#764ba2; margin-bottom: 1rem; }
+  .table { width:100%; border-collapse: collapse; background:#fff; border-radius:10px; overflow:hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .table th, .table td { text-align:left; padding:.75rem 1rem; border-bottom:1px solid #E5E7EB; }
+  .table thead { background:#F8FAFC; }
+  .btn.btn-secondary { background:#6c757d; color:#fff; }
+  .role-select { padding:.35rem .5rem; border-radius:6px; border:1px solid #E5E7EB; }
+}</style>
+

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZenLife Meditation - This Week</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      background: linear-gradient(180deg, 
+        #87CEEB 0%,    /* Sky blue */
+        #FFE4B5 20%,   /* Moccasin/peachy sunrise */
+        #FFB6C1 35%,   /* Light pink */
+        #FFA07A 50%,   /* Light salmon */
+        #FF7F50 65%,   /* Coral */
+        #FF6B6B 80%,   /* Sunset red */
+        #4A5568 95%,   /* Dark blue-gray for depth */
+        #2D3748 100%   /* Darker base */
+      );
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      color: white;
+    }
+    
+    /* Rainbow overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 10%;
+      left: -10%;
+      right: -10%;
+      height: 200px;
+      background: linear-gradient(90deg,
+        rgba(255, 0, 0, 0.15) 0%,
+        rgba(255, 127, 0, 0.15) 14%,
+        rgba(255, 255, 0, 0.15) 28%,
+        rgba(0, 255, 0, 0.15) 42%,
+        rgba(0, 127, 255, 0.15) 56%,
+        rgba(75, 0, 130, 0.15) 70%,
+        rgba(148, 0, 211, 0.15) 84%,
+        transparent 100%
+      );
+      border-radius: 50%;
+      transform: rotate(-15deg) scale(1.5);
+      filter: blur(40px);
+      opacity: 0.6;
+      z-index: 1;
+      animation: shimmer 20s ease-in-out infinite;
+    }
+    
+    @keyframes shimmer {
+      0%, 100% { 
+        opacity: 0.6;
+        transform: rotate(-15deg) scale(1.5) translateX(0);
+      }
+      50% { 
+        opacity: 0.8;
+        transform: rotate(-15deg) scale(1.5) translateX(10%);
+      }
+    }
+    
+    /* Layered landscape silhouettes */
+    .landscape-layer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      pointer-events: none;
+    }
+    
+    .mountains-back {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 45vh;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 600"><path fill="%232d5016" fill-opacity="0.4" d="M0,400 C240,350 480,380 720,320 C960,380 1200,310 1440,350 L1440,600 L0,600 Z"></path></svg>') no-repeat bottom center;
+      background-size: cover;
+      z-index: 1;
+    }
+    
+    .mountains-mid {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 35vh;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 500"><path fill="%231b3d0f" fill-opacity="0.6" d="M0,350 C360,250 720,320 1080,200 L1440,280 L1440,500 L0,500 Z"></path></svg>') no-repeat bottom center;
+      background-size: cover;
+      z-index: 2;
+    }
+    
+    .mountains-front {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 25vh;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 400"><path fill="%230d2607" fill-opacity="0.8" d="M0,300 C480,200 960,280 1440,150 L1440,400 L0,400 Z"></path></svg>') no-repeat bottom center;
+      background-size: cover;
+      z-index: 3;
+    }
+    
+    /* Palm trees overlay */
+    .palm-trees {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 50vh;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 500"><g fill="none" stroke="%230a1f05" stroke-width="3" opacity="0.5"><path d="M100,500 Q95,350 100,280 Q105,270 110,265 L105,265 Q100,270 95,265 L100,265 Q105,270 110,265 M105,265 Q115,255 125,250 L100,265 Q90,255 80,250 M105,265 Q115,260 125,258 L100,265 Q90,260 80,258"></path><path d="M300,500 Q295,380 300,300 Q305,290 310,285 L305,285 Q300,290 295,285 L300,285 Q305,290 310,285 M305,285 Q315,275 325,270 L300,285 Q290,275 280,270"></path><path d="M1200,500 Q1195,360 1200,290 Q1205,280 1210,275 L1205,275 Q1200,280 1195,275 L1200,275 Q1205,280 1210,275 M1205,275 Q1215,265 1225,260 L1200,275 Q1190,265 1180,260"></path><path d="M1340,500 Q1335,320 1340,270 Q1345,260 1350,255 L1345,255 Q1340,260 1335,255 L1340,255 Q1345,260 1350,255 M1345,255 Q1355,245 1365,240 L1340,255 Q1330,245 1320,240"></path></g></svg>') no-repeat bottom center;
+      background-size: cover;
+      z-index: 4;
+      pointer-events: none;
+    }
+    
+    /* Wave pattern at bottom */
+    .waves {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 80px;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 80"><path fill="%23ffffff" fill-opacity="0.1" d="M0,40 C320,80 420,0 720,40 C1020,80 1120,0 1440,40 L1440,80 L0,80 Z"></path><path fill="%23ffffff" fill-opacity="0.05" d="M0,60 C320,20 420,80 720,60 C1020,40 1120,80 1440,60 L1440,80 L0,80 Z"></path></svg>') no-repeat bottom center;
+      background-size: cover;
+      z-index: 5;
+      animation: wave 10s ease-in-out infinite;
+    }
+    
+    @keyframes wave {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-50px); }
+    }
+    
+    /* Content container */
+    .main-content {
+      position: relative;
+      z-index: 10;
+      padding-bottom: 35vh;
+    }
+    
+    /* Header */
+    .header {
+      background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, transparent 100%);
+      padding: 1.5rem 1rem;
+      position: relative;
+      z-index: 20;
+    }
+    
+    .nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 300;
+      color: white;
+      text-align: center;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    
+    .logo-subtitle {
+      font-size: 0.9rem;
+      font-weight: 300;
+      opacity: 0.9;
+      letter-spacing: 4px;
+      margin-top: 0.25rem;
+    }
+    
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    
+    /* Week header */
+    .week-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      animation: fadeInUp 1s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .week-title {
+      font-size: 2.5rem;
+      font-weight: 200;
+      margin-bottom: 1rem;
+      color: white;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      letter-spacing: 1px;
+    }
+    
+    @media (max-width: 768px) {
+      .week-title {
+        font-size: 2rem;
+      }
+    }
+    
+    .week-description {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 300;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+    
+    /* Meditation grid */
+    .meditation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+      .meditation-grid {
+        grid-template-columns: 1fr;
+        padding: 0 0.5rem;
+      }
+    }
+    
+    /* Day cards with glassmorphism */
+    .day-card {
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.1) 0%, 
+        rgba(255, 255, 255, 0.05) 100%
+      );
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 1.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 
+        0 8px 32px 0 rgba(0, 0, 0, 0.2),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 1s ease-out;
+      animation-fill-mode: both;
+    }
+    
+    .day-card:nth-child(1) { animation-delay: 0.1s; }
+    .day-card:nth-child(2) { animation-delay: 0.2s; }
+    .day-card:nth-child(3) { animation-delay: 0.3s; }
+    .day-card:nth-child(4) { animation-delay: 0.4s; }
+    .day-card:nth-child(5) { animation-delay: 0.5s; }
+    .day-card:nth-child(6) { animation-delay: 0.6s; }
+    .day-card:nth-child(7) { animation-delay: 0.7s; }
+    
+    .day-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.5), 
+        transparent
+      );
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+    
+    .day-card.available:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 
+        0 20px 60px 0 rgba(0, 0, 0, 0.3),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.15) 0%, 
+        rgba(255, 255, 255, 0.08) 100%
+      );
+    }
+    
+    .day-card.available:hover::before {
+      transform: translateX(100%);
+    }
+    
+    .day-card.today {
+      background: linear-gradient(135deg, 
+        rgba(255, 179, 71, 0.2) 0%, 
+        rgba(255, 255, 255, 0.1) 100%
+      );
+      border: 1px solid rgba(255, 179, 71, 0.4);
+      box-shadow: 
+        0 8px 32px 0 rgba(255, 179, 71, 0.2),
+        inset 0 0 20px rgba(255, 179, 71, 0.1);
+    }
+    
+    .today-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: linear-gradient(135deg, #FF6B6B, #FFB347);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { 
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+      }
+      50% { 
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+      }
+    }
+    
+    .day-card.locked {
+      opacity: 0.6;
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.03) 0%, 
+        rgba(255, 255, 255, 0.01) 100%
+      );
+    }
+    
+    .day-name {
+      color: rgba(255, 179, 71, 0.95);
+      font-weight: 500;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 0.75rem;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    
+    .meditation-title {
+      font-size: 1.4rem;
+      margin: 0.75rem 0;
+      color: white;
+      font-weight: 300;
+      line-height: 1.4;
+    }
+    
+    .meditation-duration {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .duration-icon {
+      width: 16px;
+      height: 16px;
+      opacity: 0.7;
+    }
+    
+    .listen-btn {
+      display: inline-block;
+      padding: 0.875rem 2rem;
+      background: linear-gradient(135deg, #FFB347 0%, #FF6B6B 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.85rem;
+      box-shadow: 0 4px 20px rgba(255, 179, 71, 0.3);
+    }
+    
+    .listen-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255, 179, 71, 0.5);
+      background: linear-gradient(135deg, #FFC371 0%, #FF7F7F 100%);
+    }
+    
+    .coming-soon {
+      color: rgba(255, 255, 255, 0.5);
+      font-style: italic;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+    
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: 4rem;
+      position: relative;
+      z-index: 10;
+    }
+    
+    .footer p {
+      margin: 0.5rem 0;
+      font-weight: 300;
+      letter-spacing: 1px;
+    }
+    
+    /* Loading animation */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, #87CEEB 0%, #FF6B6B 100%);
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: fadeOut 0.5s ease-out 1s forwards;
+    }
+    
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+    
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: #FFB347;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Landscape layers -->
+  <div class="mountains-back landscape-layer"></div>
+  <div class="mountains-mid landscape-layer"></div>
+  <div class="mountains-front landscape-layer"></div>
+  <div class="palm-trees landscape-layer"></div>
+  <div class="waves landscape-layer"></div>
+  
+  <!-- Main content -->
+  <div class="main-content">
+    <header class="header">
+      <nav class="nav">
+        <div class="logo">
+          ZenLife
+          <div class="logo-subtitle">Meditation</div>
+        </div>
+      </nav>
+    </header>
+    
+    <main class="container">
+      <% if (theme) { %>
+        <div class="week-header">
+          <h1 class="week-title"><%= theme.title %></h1>
+          <p class="week-description"><%= theme.description %></p>
+        </div>
+        
+        <div class="meditation-grid">
+          <% const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; %>
+          <% for (let i = 0; i < 7; i++) { %>
+            <% const meditation = meditations.find(m => m.day_number === i + 1); %>
+            <div class="day-card <%= meditation ? 'available' : 'locked' %> <%= i + 1 === currentDay ? 'today' : '' %>">
+              <% if (i + 1 === currentDay) { %>
+                <div class="today-badge">Today</div>
+              <% } %>
+              <div class="day-name">Day <%= i + 1 %> • <%= days[i] %></div>
+              <% if (meditation) { %>
+                <h3 class="meditation-title"><%= meditation.title %></h3>
+                <p class="meditation-duration">
+                  <svg class="duration-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <%= Math.floor(meditation.duration_seconds / 60) %> minutes
+                </p>
+                <a href="/preview/player" class="listen-btn">Listen Now</a>
+              <% } else { %>
+                <h3 class="meditation-title">Coming Soon</h3>
+                <p class="coming-soon">Available Monday at 5:00 AM CT</p>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="week-header">
+          <h1 class="week-title">Welcome to ZenLife</h1>
+          <p class="week-description">Your weekly meditation journey begins here. New meditations are published every Monday morning.</p>
+        </div>
+      <% } %>
+    </main>
+    
+    <footer class="footer">
+      <p>&copy; 2024 ZenLife Meditation</p>
+      <p style="opacity: 0.7; font-size: 0.9rem;">Not medical advice. Consult your healthcare provider.</p>
+    </footer>
+  </div>
+  
+  <!-- Loading overlay -->
+  <div class="loading-overlay">
+    <div class="loading-spinner"></div>
+  </div>
+</body>
+</html>

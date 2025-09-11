@@ -1,0 +1,72 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Testing
+coverage/
+.nyc_output/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Google Cloud
+.gcloudignore
+keyfile.json
+service-account.json
+*-sa-key.json
+
+# Audio files (large)
+uploads/
+public/audio/
+*.mp3
+*.wav
+*.m3u8
+# HLS transport stream files (not TypeScript!)
+*.ts
+!src/**/*.ts
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups
+*.backup
+*.bak
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+ENV/
+
+# Scripts output
+complete_phase*.sh
+PRE-FLIGHT.sh

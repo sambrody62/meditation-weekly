@@ -1,0 +1,90 @@
+<% layout('../layout') -%>
+
+<div class="player-page">
+  <a href="/theme/<%= theme ? theme.id : '' %>" class="btn btn-secondary">Back to Theme</a>
+
+  <header class="player-header">
+    <h1><%= meditation.title %></h1>
+    <% if (theme) { %>
+      <p class="muted"><%= theme.title %></p>
+    <% } %>
+  </header>
+
+  <section class="player-section">
+    <audio id="audio" controls preload="metadata" style="width:100%">
+      <% if (meditation.hls_url) { %>
+        <source src="<%= meditation.hls_url %>" type="application/vnd.apple.mpegurl">
+      <% } %>
+      <% if (meditation.audio_url) { %>
+        <source src="<%= meditation.audio_url %>" type="audio/mpeg">
+      <% } %>
+      Your browser does not support audio playback.
+    </audio>
+
+    <div class="player-meta">
+      <% if (meditation.duration_seconds) { %>
+        <span><%= Math.round(meditation.duration_seconds/60) %> min</span>
+      <% } %>
+      <a href="/meditations/<%= meditation.id %>/transcript" class="btn btn-secondary">Transcript</a>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function(){
+    const audio = document.getElementById('audio');
+    if (!audio) return;
+
+    const key = 'zenlife:pos:' + '<%= meditation.id %>';
+    try {
+      const saved = parseFloat(localStorage.getItem(key) || '0');
+      if (!isNaN(saved) && saved > 10) {
+        if (confirm('Resume from ' + new Date(saved*1000).toISOString().substr(14,5) + '?')) {
+          audio.currentTime = saved;
+        }
+      }
+    } catch (e) {}
+
+    let lastSent = 0;
+    function postEvent(type){
+      try {
+        const body = {
+          meditation_id: '<%= meditation.id %>',
+          event_type: type,
+          position_seconds: Math.floor(audio.currentTime || 0),
+          metadata: {}
+        };
+        fetch('/api/playback/event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(body)
+        }).catch(()=>{});
+      } catch(e) {}
+    }
+
+    audio.addEventListener('play', ()=> postEvent('play'));
+    audio.addEventListener('pause', ()=> postEvent('pause'));
+    audio.addEventListener('ended', ()=> postEvent('complete'));
+    audio.addEventListener('timeupdate', ()=>{
+      const t = Math.floor(audio.currentTime||0);
+      if (t - lastSent >= 15) {
+        lastSent = t;
+        try { localStorage.setItem(key, String(t)); } catch (e) {}
+      }
+    });
+  })();
+</script>
+
+<style>
+  .player-header h1 { color: #764ba2; margin-bottom: .25rem; }
+  .player-header .muted { color: #64748B; }
+  .player-meta { display: flex; gap: 1rem; align-items: center; margin-top: .75rem; }
+  .player-page { display: grid; gap: 1rem; }
+  .btn.btn-secondary { background: #6c757d; color: #fff; }
+  @media (prefers-reduced-motion: no-preference) {
+    #audio { transition: filter .2s ease; }
+    #audio:focus { outline: none; filter: drop-shadow(0 0 0.25rem rgba(0,0,0,.15)); }
+  }
+</style>
+

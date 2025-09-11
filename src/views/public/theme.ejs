@@ -1,0 +1,40 @@
+<% layout('../layout') -%>
+
+<div class="theme-view">
+  <% if (theme) { %>
+    <h1><%= theme.title %></h1>
+    <% if (theme.description) { %>
+      <p class="theme-description"><%= theme.description %></p>
+    <% } %>
+
+    <% if (meditations && meditations.length) { %>
+      <ul class="track-list">
+        <% meditations.forEach(function(m){ %>
+          <li class="track-item">
+            <div>
+              <div class="track-title">Day <%= m.day_number %>: <%= m.title %></div>
+              <% if (m.duration_seconds) { %>
+                <div class="muted"><%= Math.round(m.duration_seconds/60) %> min</div>
+              <% } %>
+            </div>
+            <a class="btn" href="/meditation/<%= m.id %>">Listen</a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="muted">Tracks will appear here once published.</p>
+    <% } %>
+  <% } else { %>
+    <p class="muted">Theme not found.</p>
+  <% } %>
+</div>
+
+<style>
+  .theme-view h1 { color: #764ba2; margin-bottom: .5rem; }
+  .theme-description { color: #666; margin-bottom: 1rem; }
+  .track-list { list-style: none; display: grid; gap: 12px; padding: 0; }
+  .track-item { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: space-between; }
+  .track-title { font-weight: 600; }
+  .muted { color: #64748B; }
+</style>
+
