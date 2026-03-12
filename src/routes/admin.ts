@@ -375,6 +375,46 @@ router.post('/meditations/:id/reject', async (req, res) => {
   }
 });
 
+// Customer usage & billing dashboard
+router.get('/billing', async (req, res) => {
+  try {
+    // Mock data combining Metronome (token usage) and Stripe (billing) sources
+    const topClients = [
+      { name: 'Acme Corp',        tokens: 4_820_000, spend: 9_640 },
+      { name: 'Globex Inc',       tokens: 3_150_000, spend: 6_300 },
+      { name: 'Initech LLC',      tokens: 2_430_000, spend: 4_860 },
+      { name: 'Umbrella Co',      tokens: 1_980_000, spend: 3_960 },
+      { name: 'Hooli Labs',       tokens: 1_540_000, spend: 3_080 },
+      { name: 'Pied Piper',       tokens: 1_210_000, spend: 2_420 },
+      { name: 'Dunder Mifflin',   tokens:   890_000, spend: 1_780 },
+      { name: 'Vandelay Ind.',    tokens:   650_000, spend: 1_300 },
+    ];
+
+    const timeSeriesLabels = ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+    const usageSeries  = [6.2, 7.8, 9.1, 11.4, 13.0, 15.3, 16.7]; // millions of tokens
+    const revenueSeries = [12.4, 15.6, 18.2, 22.8, 26.0, 30.6, 33.4]; // thousands USD
+
+    const segments = [
+      { label: 'Enterprise', avgTokens: 3_200_000 },
+      { label: 'Mid-Market', avgTokens: 1_400_000 },
+      { label: 'Startup',    avgTokens:   540_000  },
+      { label: 'Trial',      avgTokens:    85_000  },
+    ];
+
+    res.render('admin/billing_dashboard', {
+      user: req.user,
+      topClients,
+      timeSeriesLabels: JSON.stringify(timeSeriesLabels),
+      usageSeries: JSON.stringify(usageSeries),
+      revenueSeries: JSON.stringify(revenueSeries),
+      segments: JSON.stringify(segments),
+    });
+  } catch (error) {
+    logger.error('Billing dashboard error:', error);
+    res.status(500).render('error', { message: 'Failed to load billing dashboard' });
+  }
+});
+
 // Approval endpoints
 router.post('/themes/:id/review', approvalController.reviewTheme);
 router.post('/meditations/:id/review-script', approvalController.reviewScript);
