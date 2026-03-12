@@ -1,204 +1,232 @@
-<% layout('../layout') -%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Usage &amp; Billing Dashboard — ZenLife</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0.875rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { font-size: 1.25rem; font-weight: 700; color: #764ba2; }
+    .header-title { font-size: 1rem; color: #64748b; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 1.75rem 1.5rem; }
 
-<div class="billing-dashboard">
-  <h1>Customer Usage &amp; Billing Dashboard</h1>
-  <p class="subtitle">Metronome token usage &bull; Stripe revenue &bull; As of March 2026</p>
+    h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .subtitle { color: #64748b; font-size: 0.875rem; margin-bottom: 1.75rem; }
 
-  <div class="dashboard-grid">
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 320px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .panel h2 {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #e2e8f0;
+    }
 
-    <!-- LEFT: Top Clients -->
-    <section class="panel" aria-labelledby="top-clients-heading">
-      <h2 id="top-clients-heading">Top Clients</h2>
-      <table class="client-table">
-        <thead>
-          <tr>
-            <th>Client</th>
-            <th>Tokens Used</th>
-            <th>Total Spend</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% topClients.forEach(function(c, i) { %>
-          <tr class="<%= i % 2 === 0 ? 'row-even' : 'row-odd' %>">
-            <td class="client-name"><%= c.name %></td>
-            <td class="metric"><%- (c.tokens / 1_000_000).toFixed(2) %>M</td>
-            <td class="metric revenue">$<%= c.spend.toLocaleString() %></td>
-          </tr>
-          <% }); %>
-        </tbody>
-      </table>
-    </section>
+    /* ---- Top Clients table ---- */
+    .client-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .client-table th {
+      text-align: left; font-weight: 600; color: #64748b;
+      padding: 0.35rem 0.5rem; font-size: 0.72rem;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .client-table td { padding: 0.45rem 0.5rem; }
+    .row-even { background: #f8fafc; }
+    .client-name { font-weight: 500; }
+    .metric { text-align: right; font-variant-numeric: tabular-nums; color: #334155; }
+    .revenue { color: #16a34a; font-weight: 600; }
 
-    <!-- CENTER: Usage vs Billing line chart -->
-    <section class="panel" aria-labelledby="usage-billing-heading">
-      <h2 id="usage-billing-heading">Usage vs Billing</h2>
-      <div class="chart-wrapper">
-        <canvas id="usageBillingChart" aria-label="Line chart of token usage and billing over time"></canvas>
-      </div>
-    </section>
+    /* ---- Charts ---- */
+    .chart-wrapper { position: relative; height: 280px; }
 
-    <!-- RIGHT: Customer Segments bar chart -->
-    <section class="panel" aria-labelledby="segments-heading">
-      <h2 id="segments-heading">Customer Segments</h2>
-      <div class="chart-wrapper">
-        <canvas id="segmentsChart" aria-label="Bar chart of average token usage by customer segment"></canvas>
-      </div>
-    </section>
+    @media (max-width: 960px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .chart-wrapper { height: 240px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="logo">🧘 ZenLife</span>
+    <span class="header-title">Admin &rsaquo; Customer Usage &amp; Billing</span>
+    <% if (typeof user !== 'undefined' && user) { %>
+      <span><%= user.name || user.email %></span>
+    <% } %>
+  </header>
 
+  <div class="container">
+    <h1>Customer Usage &amp; Billing Dashboard</h1>
+    <p class="subtitle">Metronome token usage &bull; Stripe revenue &bull; As of March 2026</p>
+
+    <div class="dashboard-grid">
+
+      <!-- LEFT: Top Clients -->
+      <section class="panel" aria-labelledby="top-clients-heading">
+        <h2 id="top-clients-heading">Top Clients</h2>
+        <table class="client-table">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th style="text-align:right">Tokens</th>
+              <th style="text-align:right">Spend</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% topClients.forEach(function(c, i) { %>
+            <tr class="<%= i % 2 === 0 ? 'row-even' : '' %>">
+              <td class="client-name"><%= c.name %></td>
+              <td class="metric"><%- (c.tokens / 1_000_000).toFixed(2) %>M</td>
+              <td class="metric revenue">$<%= c.spend.toLocaleString() %></td>
+            </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- CENTER: Usage vs Billing line chart -->
+      <section class="panel" aria-labelledby="usage-billing-heading">
+        <h2 id="usage-billing-heading">Usage vs Billing</h2>
+        <div class="chart-wrapper">
+          <canvas id="usageBillingChart"></canvas>
+        </div>
+      </section>
+
+      <!-- RIGHT: Customer Segments bar chart -->
+      <section class="panel" aria-labelledby="segments-heading">
+        <h2 id="segments-heading">Customer Segments</h2>
+        <div class="chart-wrapper">
+          <canvas id="segmentsChart"></canvas>
+        </div>
+      </section>
+
+    </div>
   </div>
-</div>
 
-<!-- Chart.js via CDN -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+  (function () {
+    var timeLabels  = <%- timeSeriesLabels %>;
+    var usageData   = <%- usageSeries %>;
+    var revenueData = <%- revenueSeries %>;
+    var segments    = <%- segments %>;
 
-<script>
-(function () {
-  'use strict';
-
-  var timeLabels  = <%- timeSeriesLabels %>;
-  var usageData   = <%- usageSeries %>;
-  var revenueData = <%- revenueSeries %>;
-  var segments    = <%- segments %>;
-
-  /* ---------- Usage vs Billing ---------- */
-  var usageBillingCtx = document.getElementById('usageBillingChart').getContext('2d');
-  new Chart(usageBillingCtx, {
-    type: 'line',
-    data: {
-      labels: timeLabels,
-      datasets: [
-        {
-          label: 'Token Usage (M)',
-          data: usageData,
-          borderColor: '#2563eb',
-          backgroundColor: 'rgba(37,99,235,0.08)',
-          pointBackgroundColor: '#2563eb',
-          tension: 0.35,
-          fill: true,
-          yAxisID: 'yUsage',
-        },
-        {
-          label: 'Revenue ($K)',
-          data: revenueData,
-          borderColor: '#16a34a',
-          backgroundColor: 'rgba(22,163,74,0.08)',
-          pointBackgroundColor: '#16a34a',
-          tension: 0.35,
-          fill: true,
-          yAxisID: 'yRevenue',
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { position: 'top', labels: { font: { size: 12 } } },
-        tooltip: { callbacks: {
-          label: function(ctx) {
-            return ctx.dataset.yAxisID === 'yRevenue'
-              ? ' $' + ctx.parsed.y.toFixed(1) + 'K'
-              : ' ' + ctx.parsed.y.toFixed(1) + 'M tokens';
+    /* Usage vs Billing */
+    new Chart(document.getElementById('usageBillingChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: timeLabels,
+        datasets: [
+          {
+            label: 'Token Usage (M)',
+            data: usageData,
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37,99,235,0.08)',
+            pointBackgroundColor: '#2563eb',
+            tension: 0.35,
+            fill: true,
+            yAxisID: 'yUsage',
           },
-        }},
+          {
+            label: 'Revenue ($K)',
+            data: revenueData,
+            borderColor: '#16a34a',
+            backgroundColor: 'rgba(22,163,74,0.08)',
+            pointBackgroundColor: '#16a34a',
+            tension: 0.35,
+            fill: true,
+            yAxisID: 'yRevenue',
+          },
+        ],
       },
-      scales: {
-        yUsage: {
-          type: 'linear', position: 'left',
-          title: { display: true, text: 'Tokens (M)', color: '#2563eb' },
-          ticks: { color: '#2563eb' },
-          grid: { color: 'rgba(37,99,235,0.08)' },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'top' },
+          tooltip: { callbacks: {
+            label: function(ctx) {
+              return ctx.dataset.yAxisID === 'yRevenue'
+                ? ' $' + ctx.parsed.y.toFixed(1) + 'K'
+                : ' ' + ctx.parsed.y.toFixed(1) + 'M tokens';
+            },
+          }},
         },
-        yRevenue: {
-          type: 'linear', position: 'right',
-          title: { display: true, text: 'Revenue ($K)', color: '#16a34a' },
-          ticks: { color: '#16a34a' },
-          grid: { drawOnChartArea: false },
-        },
-      },
-    },
-  });
-
-  /* ---------- Customer Segments ---------- */
-  var segCtx = document.getElementById('segmentsChart').getContext('2d');
-  new Chart(segCtx, {
-    type: 'bar',
-    data: {
-      labels: segments.map(function(s) { return s.label; }),
-      datasets: [{
-        label: 'Avg Token Usage (M)',
-        data: segments.map(function(s) { return +(s.avgTokens / 1_000_000).toFixed(2); }),
-        backgroundColor: ['#2563eb', '#60a5fa', '#93c5fd', '#bfdbfe'],
-        borderRadius: 6,
-        borderSkipped: false,
-      }],
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: {
-          label: function(ctx) { return ' ' + ctx.parsed.y.toFixed(2) + 'M tokens'; },
-        }},
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          title: { display: true, text: 'Avg Tokens (M)' },
-          ticks: { callback: function(v) { return v + 'M'; } },
+        scales: {
+          yUsage: {
+            type: 'linear', position: 'left',
+            title: { display: true, text: 'Tokens (M)', color: '#2563eb' },
+            ticks: { color: '#2563eb' },
+            grid: { color: 'rgba(37,99,235,0.07)' },
+          },
+          yRevenue: {
+            type: 'linear', position: 'right',
+            title: { display: true, text: 'Revenue ($K)', color: '#16a34a' },
+            ticks: { color: '#16a34a' },
+            grid: { drawOnChartArea: false },
+          },
         },
       },
-    },
-  });
-})();
-</script>
+    });
 
-<style>
-  .billing-dashboard { color: #1e293b; }
-  .billing-dashboard h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.25rem; color: #1e293b; }
-  .subtitle { color: #64748b; font-size: 0.875rem; margin-bottom: 1.75rem; }
-
-  .dashboard-grid {
-    display: grid;
-    grid-template-columns: 280px 1fr 320px;
-    gap: 1.25rem;
-    align-items: start;
-  }
-
-  .panel {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 1.25rem 1.5rem;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-  }
-
-  .panel h2 {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #334155;
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid #e2e8f0;
-  }
-
-  /* Client table */
-  .client-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  .client-table th {
-    text-align: left; font-weight: 600; color: #64748b;
-    padding: 0.35rem 0.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em;
-  }
-  .client-table td { padding: 0.45rem 0.5rem; }
-  .row-even { background: #f8fafc; }
-  .client-name { font-weight: 500; color: #1e293b; }
-  .metric { text-align: right; font-variant-numeric: tabular-nums; color: #334155; }
-  .revenue { color: #16a34a; font-weight: 600; }
-
-  /* Charts */
-  .chart-wrapper { position: relative; height: 280px; }
-
-  @media (max-width: 900px) {
-    .dashboard-grid { grid-template-columns: 1fr; }
-    .chart-wrapper { height: 240px; }
-  }
-</style>
+    /* Customer Segments */
+    new Chart(document.getElementById('segmentsChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: segments.map(function(s) { return s.label; }),
+        datasets: [{
+          label: 'Avg Token Usage (M)',
+          data: segments.map(function(s) { return +(s.avgTokens / 1e6).toFixed(2); }),
+          backgroundColor: ['#2563eb', '#60a5fa', '#93c5fd', '#bfdbfe'],
+          borderRadius: 6,
+          borderSkipped: false,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: {
+            label: function(ctx) { return ' ' + ctx.parsed.y.toFixed(2) + 'M tokens'; },
+          }},
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: 'Avg Tokens (M)' },
+            ticks: { callback: function(v) { return v + 'M'; } },
+          },
+        },
+      },
+    });
+  })();
+  </script>
+</body>
+</html>
